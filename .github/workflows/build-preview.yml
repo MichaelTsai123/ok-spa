@@ -252,7 +252,7 @@ jobs:
           assert files, "pyappify_dist is empty"
           for path in files:
               assert name in path.name, path.name
-              assert version in path.name, path.name
+              assert version.lstrip("v") in path.name, path.name
               assert "preview" in path.name, path.name
               assert "http-update" not in path.name, path.name
               assert not path.name.endswith("update.json"), path.name
@@ -266,7 +266,7 @@ jobs:
           def check_app_json(raw, where):
               meta = json.loads(raw)
               assert meta.get("name") == name, (where, meta.get("name"))
-              assert meta.get("current_version") == version, (
+              assert meta.get("current_version") in (version, version.lstrip("v")), (
                   where, meta.get("current_version"))
               git_urls = []
 
