@@ -1,0 +1,392 @@
+name: Build Preview (zh_TW, fork only)
+
+# Personal-fork preview builds only. This file lives on the fork's default
+# branch (main) so it can be dispatched manually; it packages the ref given
+# as input (default: feat/zh-tw-localization) and must never be merged into
+# the feature branch or the upstream PR. It creates no tag, no Release and
+# no MirrorChyan upload: artifacts only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or SHA to package'
+        required: true
+        default: 'feat/zh-tw-localization'
+        type: string
+      expected_sha:
+        description: 'Optional exact commit SHA to assert after checkout'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-preview
+  cancel-in-progress: false
+
+jobs:
+  build-preview:
+    # Hard guard: never run on the upstream repository itself.
+    if: github.repository_owner != 'yiboTvT'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONIOENCODING: 'UTF-8'
+      PYTHONUTF8: '1'
+      PREVIEW_NAME: ok-spa-zhtw-preview
+      INPUT_REF: ${{ inputs.ref }}
+      INPUT_EXPECTED_SHA: ${{ inputs.expected_sha }}
+    steps:
+      - name: Checkout target ref
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          lfs: true
+
+      - name: Assert checkout identity
+        shell: pwsh
+        run: |
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -notmatch '^[0-9a-f]{40}$') { throw "Cannot resolve HEAD SHA: $sha" }
+          if ($env:INPUT_EXPECTED_SHA) {
+            $expected = $env:INPUT_EXPECTED_SHA.Trim().ToLowerInvariant()
+            if ($expected -notmatch '^[0-9a-f]{40}$') { throw "expected_sha must be a full 40-char SHA: $expected" }
+            if ($sha -ne $expected) { throw "HEAD $sha != expected_sha $expected" }
+          }
+          $dirty = git status --porcelain
+          if ($dirty) { throw "Working tree is not clean after checkout:`n$dirty" }
+          # Version base: nearest reachable release tag. The preview suffix
+          # only exists in the snapshot tag / file names; no git tag is pushed.
+          $base = (git describe --tags --abbrev=0 --match 'v[0-9]*').Trim()
+          if ($LASTEXITCODE -ne 0 -or $base -notmatch '^v\d+\.\d+(\.\d+)?$') { throw "Cannot resolve base version tag: $base" }
+          $version = "$base-zhtw-preview.$env:GITHUB_RUN_NUMBER"
+          "BUILD_SHA=$sha" >> $env:GITHUB_ENV
+          "BUILD_SHA_SHORT=$($sha.Substring(0, 7))" >> $env:GITHUB_ENV
+          "PREVIEW_VERSION=$version" >> $env:GITHUB_ENV
+          Write-Host "Packaging ref '$env:INPUT_REF' at $sha as $version"
+
+      # ---- Test phase: identical to test.yml, on the unmodified tree ----
+      - name: Set up Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install runtime dependencies
+        run: python -m pip install --index-url https://pypi.org/simple/ --no-deps --upgrade -r requirements.txt
+
+      - name: Install test tooling
+        run: python -m pip install --index-url https://pypi.org/simple/ --no-deps --upgrade polib==1.2.0 PyYAML==6.0.3
+
+      - name: Install documentation dependencies
+        run: python -m pip install -r requirements-docs.txt
+
+      - name: Run unit tests
+        run: python run_tests.py
+
+      - name: Check i18n catalogs
+        run: python .agents/skills/ok-script-i18n/scripts/task_i18n_helper.py check --i18n i18n
+
+      - name: Build documentation
+        run: python -m mkdocs build --strict
+
+      # ---- Packaging phase: rewrite identity / update channels in the
+      # runner workspace only (never committed). Tests above already proved
+      # the unmodified feature tree is green. ----
+      - name: Clean build by-products before packaging
+        shell: pwsh
+        run: |
+          git diff --quiet HEAD -- .
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked files were modified by the test phase' }
+          # Local-snapshot packaging includes untracked, non-ignored files,
+          # so remove everything the test/docs phase generated (site/,
+          # caches, logs) before the snapshot is taken.
+          git clean -fdx
+          $dirty = git status --porcelain
+          if ($dirty) { throw "Working tree is not clean before rewrite:`n$dirty" }
+
+      - name: Rewrite identity and disable updates
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          import yaml
+
+          name = os.environ["PREVIEW_NAME"]
+
+          # The zh_TW catalog must be in the packaged tree; fail early if the
+          # dispatched ref does not contain the localization work.
+          catalog = pathlib.Path("i18n/zh_TW/LC_MESSAGES/ok.mo")
+          assert catalog.is_file() and catalog.stat().st_size > 0, (
+              f"Missing or empty {catalog}; is the ref the zh_TW branch?"
+          )
+
+          # 1) pyappify.yml: separate install identity, no git source,
+          #    no package-update sources.
+          pyappify_path = pathlib.Path("pyappify.yml")
+          cfg = yaml.safe_load(pyappify_path.read_text(encoding="utf-8"))
+          assert cfg.get("name") == "ok-spa", cfg.get("name")
+          cfg["name"] = name
+          cfg.pop("git_url", None)
+          cfg.pop("update", None)
+          for profile in cfg.get("profiles", []):
+              profile.pop("git_url", None)
+              profile.pop("keep_releases", None)
+              profile.pop("update", None)
+          pyappify_path.write_text(
+              yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False),
+              encoding="utf-8",
+          )
+          rewritten = pyappify_path.read_text(encoding="utf-8")
+          assert "yiboTvT/ok-spa" not in rewritten
+          assert "git_url" not in rewritten
+          assert "mirrorchyan" not in rewritten.lower()
+
+          # 2) src/config.py: clear the MirrorChyan RID so the in-app update
+          #    UI never queries MirrorChyan, and label the window as preview.
+          config_path = pathlib.Path("src/config.py")
+          source = config_path.read_text(encoding="utf-8")
+          source, count = re.subn(
+              r"('mirrorchyan_rid'\s*:\s*)'[^']*'", r"\g<1>''", source
+          )
+          assert count == 1, f"mirrorchyan_rid rewrites: {count}"
+          source, count = re.subn(
+              r"('gui_title'\s*:\s*)'ok-spa'", rf"\g<1>'{name}'", source
+          )
+          assert count == 1, f"gui_title rewrites: {count}"
+          config_path.write_text(source, encoding="utf-8")
+
+          # 3) Provenance file. Untracked and not gitignored, so the local
+          #    snapshot includes it; verification reads it back from the zip.
+          info = {
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "ref": os.environ["INPUT_REF"],
+              "sha": os.environ["BUILD_SHA"],
+              "version": os.environ["PREVIEW_VERSION"],
+              "install_name": name,
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_number": os.environ["GITHUB_RUN_NUMBER"],
+          }
+          pathlib.Path("preview-build-info.json").write_text(
+              json.dumps(info, indent=2) + "\n", encoding="utf-8"
+          )
+          ignored = subprocess.run(
+              ["git", "check-ignore", "-q", "preview-build-info.json"]
+          )
+          assert ignored.returncode == 1, "preview-build-info.json is gitignored"
+
+          # Only the three intended paths may differ from the tested tree.
+          status = subprocess.check_output(
+              ["git", "status", "--porcelain"], text=True
+          )
+          changed = {line[3:] for line in status.splitlines() if line.strip()}
+          expected = {"pyappify.yml", "src/config.py", "preview-build-info.json"}
+          assert changed == expected, f"Unexpected changes: {sorted(changed)}"
+          print("Rewrote identity to", name, "and disabled update channels")
+          PY
+
+      - name: Build with PyAppify Action (local snapshot)
+        uses: ok-oldking/pyappify-action@b5cdc88a19d855e43e60810f1d93e1638f991323
+        with:
+          version: v2.0.1
+          app_version: ${{ env.PREVIEW_VERSION }}
+          # Package the checked-out snapshot, never clone upstream.
+          use_git_url: false
+          add_version_name: true
+          build_setup: true
+          package_zip: true
+          package_zip_format: zip
+          package_zip_updater: false
+          # No package-update channel (no index, full zip or updater).
+          package_update: false
+
+      - name: Verify preview artifacts
+        shell: bash
+        run: |
+          ls -la pyappify_dist
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+          import tempfile
+          import zipfile
+
+          import yaml
+
+          name = os.environ["PREVIEW_NAME"]
+          version = os.environ["PREVIEW_VERSION"]
+          sha = os.environ["BUILD_SHA"]
+          dist = pathlib.Path("pyappify_dist")
+          files = sorted(p for p in dist.iterdir() if p.is_file())
+          assert files, "pyappify_dist is empty"
+          for path in files:
+              assert name in path.name, path.name
+              assert version in path.name, path.name
+              assert "preview" in path.name, path.name
+              assert "http-update" not in path.name, path.name
+              assert not path.name.endswith("update.json"), path.name
+              assert "full-" not in path.name and "patch-" not in path.name, path.name
+          exes = [p for p in files if p.suffix.lower() == ".exe"]
+          zips = [p for p in files if p.suffix.lower() == ".zip"]
+          assert len(exes) == 1, [p.name for p in exes]
+          assert len(zips) == 1, [p.name for p in zips]
+          assert {p.suffix.lower() for p in files} <= {".exe", ".zip"}, files
+
+          def check_app_json(raw, where):
+              meta = json.loads(raw)
+              assert meta.get("name") == name, (where, meta.get("name"))
+              assert meta.get("current_version") == version, (
+                  where, meta.get("current_version"))
+              git_urls = []
+
+              def walk(node):
+                  if isinstance(node, dict):
+                      for key, value in node.items():
+                          if key == "git_url":
+                              git_urls.append(value)
+                          walk(value)
+                  elif isinstance(node, list):
+                      for item in node:
+                          walk(item)
+
+              walk(meta)
+              assert all(not url for url in git_urls), (where, git_urls)
+
+          # Portable zip contents.
+          with zipfile.ZipFile(zips[0]) as archive:
+              entries = [n.replace("\\", "/") for n in archive.namelist()]
+              by_name = {n.replace("\\", "/"): n for n in archive.namelist()}
+
+              def read(entry):
+                  return archive.read(by_name[entry])
+
+              assert any(
+                  e.endswith("i18n/zh_TW/LC_MESSAGES/ok.mo") for e in entries
+              ), "zh_TW ok.mo not in zip"
+              assert not any("data/apps/ok-spa/" in e for e in entries), entries[:5]
+              assert not any(
+                  pathlib.PurePosixPath(e).name == "pyappify-package.json"
+                  for e in entries
+              )
+              assert not any(e.endswith("-updater.cmd") for e in entries)
+              for entry in entries:
+                  parts = entry.split("/")
+                  if "working" in parts:
+                      tail = parts[parts.index("working") + 1:]
+                      assert not tail or tail[0] not in {
+                          "configs", "logs", "screenshots", "cache", "site",
+                      }, entry
+
+              info_entries = [e for e in entries
+                              if e.endswith("preview-build-info.json")]
+              assert info_entries, "preview-build-info.json not in zip"
+              info = json.loads(read(info_entries[0]))
+              assert info["sha"] == sha, info
+              assert info["version"] == version, info
+
+              app_json = [e for e in entries if e.endswith("app.json")]
+              assert app_json, "app.json not in zip"
+              for entry in app_json:
+                  check_app_json(read(entry), entry)
+
+              pyappify = [e for e in entries
+                          if pathlib.PurePosixPath(e).name == "pyappify.yml"]
+              assert pyappify, "pyappify.yml not in zip"
+              for entry in pyappify:
+                  text = read(entry).decode("utf-8")
+                  assert "yiboTvT/ok-spa" not in text, entry
+                  parsed = yaml.safe_load(text)
+
+                  def assert_no_update_keys(node):
+                      if isinstance(node, dict):
+                          assert "git_url" not in node, entry
+                          assert "update" not in node, entry
+                          for value in node.values():
+                              assert_no_update_keys(value)
+                      elif isinstance(node, list):
+                          for item in node:
+                              assert_no_update_keys(item)
+
+                  assert_no_update_keys(parsed)
+
+              configs = [e for e in entries if e.endswith("src/config.py")]
+              assert configs, "src/config.py not in zip"
+              for entry in configs:
+                  text = read(entry).decode("utf-8", errors="replace")
+                  assert re.search(r"'mirrorchyan_rid'\s*:\s*''", text), entry
+                  assert "yiboTvT_ok-spa" not in text, entry
+
+              repo_configs = [e for e in entries if e.endswith("repo/config")]
+              for entry in repo_configs:
+                  text = read(entry).decode("utf-8", errors="replace")
+                  assert "yiboTvT" not in text, entry
+                  assert 'remote "origin"' not in text, entry
+
+          # Setup exe contents (listed/extracted with 7z, never executed).
+          listing = subprocess.check_output(
+              ["7z", "l", "-ba", str(exes[0])]
+          ).replace(b"\\", b"/")
+          assert f"data/apps/{name}/".encode() in listing
+          assert b"data/apps/ok-spa/" not in listing
+          assert b"/repo/HEAD" in listing
+          assert b"pyappify-package.json" not in listing
+          assert b"-updater.cmd" not in listing
+          with tempfile.TemporaryDirectory(
+              prefix="ok-spa-zhtw-preview-verify-"
+          ) as temp:
+              root = pathlib.Path(temp)
+              subprocess.run(
+                  ["7z", "x", "-y", f"-o{root}", str(exes[0])],
+                  check=True,
+                  stdout=subprocess.DEVNULL,
+              )
+              app_dirs = [p for p in root.rglob("apps") if p.is_dir()]
+              assert app_dirs, "data/apps not found in setup exe"
+              for apps in app_dirs:
+                  assert not (apps / "ok-spa").exists(), apps
+                  preview_app = apps / name
+                  assert preview_app.is_dir(), list(apps.iterdir())
+                  check_app_json(
+                      (preview_app / "app.json").read_bytes(), "setup app.json"
+                  )
+                  repo_config = preview_app / "repo" / "config"
+                  if repo_config.is_file():
+                      text = repo_config.read_text(
+                          encoding="utf-8", errors="replace")
+                      assert "yiboTvT" not in text, text
+                      assert 'remote "origin"' not in text, text
+          print("Preview artifact assertions passed:", [p.name for p in files])
+          PY
+
+      - name: Upload preview artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ok-spa-zhtw-preview-${{ env.BUILD_SHA_SHORT }}
+          path: |
+            pyappify_dist/*
+            preview-build-info.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Summary
+        shell: bash
+        run: |
+          {
+            echo "### zh_TW preview build"
+            echo "- ref: $INPUT_REF"
+            echo "- sha: $BUILD_SHA"
+            echo "- version: $PREVIEW_VERSION"
+            echo "- install identity: $PREVIEW_NAME (separate from formal ok-spa)"
+            echo "- updates: disabled (no git origin, no package update, no MirrorChyan)"
+            echo "- release: none (artifacts only, no tag pushed)"
+          } >> "$GITHUB_STEP_SUMMARY"
