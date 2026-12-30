@@ -249,10 +249,10 @@ msgid "Python Files (*.py);;All Files (*)"
 msgstr "Python 檔案 (*.py);;所有檔案 (*)"
 
 msgid "触发器会不断调用run方法"
-msgstr "觸發器會不斷呼叫執行（run）方法"
+msgstr "系統會不斷重複執行這個任務"
 
 msgid "一般根据frame来判断是否需要运行"
-msgstr "一般根據畫面幀（frame）判斷是否需要執行"
+msgstr "通常看目前的遊戲畫面，判斷要不要執行"
 
 msgid "Echo Key"
 msgstr "回聲按鍵"
