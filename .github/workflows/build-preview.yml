@@ -1,8 +1,8 @@
-name: Build Preview (zh_TW, fork only)
+name: Build Preview (Traditional Chinese, fork only)
 
 # Personal-fork preview builds only. This file lives on the fork's default
 # branch (main) so it can be dispatched manually; it packages the ref given
-# as input (default: feat/zh-tw-localization) and must never be merged into
+# as input (default: feat/zh-hant) and must never be merged into
 # the feature branch or the upstream PR. It creates no tag, no Release and
 # no MirrorChyan upload: artifacts only.
 
@@ -12,7 +12,7 @@ on:
       ref:
         description: 'Branch or SHA to package'
         required: true
-        default: 'feat/zh-tw-localization'
+        default: 'feat/zh-hant'
         type: string
       expected_sha:
         description: 'Optional exact commit SHA to assert after checkout'
@@ -36,7 +36,7 @@ jobs:
     env:
       PYTHONIOENCODING: 'UTF-8'
       PYTHONUTF8: '1'
-      PREVIEW_NAME: ok-spa-zhtw-preview
+      PREVIEW_NAME: ok-spa-zh-hant-preview
       INPUT_REF: ${{ inputs.ref }}
       INPUT_EXPECTED_SHA: ${{ inputs.expected_sha }}
     steps:
@@ -61,9 +61,12 @@ jobs:
           if ($dirty) { throw "Working tree is not clean after checkout:`n$dirty" }
           # Version base: nearest reachable release tag. The preview suffix
           # only exists in the snapshot tag / file names; no git tag is pushed.
-          $base = (git describe --tags --abbrev=0 --match 'v[0-9]*').Trim()
-          if ($LASTEXITCODE -ne 0 -or $base -notmatch '^v\d+\.\d+(\.\d+)?$') { throw "Cannot resolve base version tag: $base" }
-          $version = "$base-zhtw-preview.$env:GITHUB_RUN_NUMBER"
+          # A fork may not carry upstream tags, so fetch them read-only first.
+          git fetch --quiet --tags https://github.com/yiboTvT/ok-spa.git
+          $base = git describe --tags --abbrev=0 --match 'v[0-9]*' 2>$null
+          if ($base) { $base = $base.Trim() }
+          if (-not $base -or $base -notmatch '^v\d+\.\d+(\.\d+)?$') { $base = 'v0.0.0' }
+          $version = "$base-zh-hant-preview.$env:GITHUB_RUN_NUMBER"
           "BUILD_SHA=$sha" >> $env:GITHUB_ENV
           "BUILD_SHA_SHORT=$($sha.Substring(0, 7))" >> $env:GITHUB_ENV
           "PREVIEW_VERSION=$version" >> $env:GITHUB_ENV
@@ -126,7 +129,7 @@ jobs:
           # dispatched ref does not contain the localization work.
           catalog = pathlib.Path("i18n/zh_TW/LC_MESSAGES/ok.mo")
           assert catalog.is_file() and catalog.stat().st_size > 0, (
-              f"Missing or empty {catalog}; is the ref the zh_TW branch?"
+              f"Missing or empty {catalog}; is the ref the Traditional Chinese branch?"
           )
 
           # 1) pyappify.yml: separate install identity, no git source,
@@ -342,7 +345,7 @@ jobs:
           assert b"pyappify-package.json" not in listing
           assert b"-updater.cmd" not in listing
           with tempfile.TemporaryDirectory(
-              prefix="ok-spa-zhtw-preview-verify-"
+              prefix="ok-spa-zh-hant-preview-verify-"
           ) as temp:
               root = pathlib.Path(temp)
               subprocess.run(
@@ -371,7 +374,7 @@ jobs:
       - name: Upload preview artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ok-spa-zhtw-preview-${{ env.BUILD_SHA_SHORT }}
+          name: ok-spa-zh-hant-preview-${{ env.BUILD_SHA_SHORT }}
           path: |
             pyappify_dist/*
             preview-build-info.json
@@ -382,7 +385,7 @@ jobs:
         shell: bash
         run: |
           {
-            echo "### zh_TW preview build"
+            echo "### Traditional Chinese preview build"
             echo "- ref: $INPUT_REF"
             echo "- sha: $BUILD_SHA"
             echo "- version: $PREVIEW_VERSION"
