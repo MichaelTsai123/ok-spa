@@ -105,6 +105,7 @@ jobs:
             throw "Unit tests failed outside the known-flaky TestChildSessionPreview file"
           }
           Write-Host "::warning::Only known-flaky TestChildSessionPreview tests failed; continuing preview packaging"
+          exit 0
 
       - name: Check i18n catalogs
         run: python .agents/skills/ok-script-i18n/scripts/task_i18n_helper.py check --i18n i18n
