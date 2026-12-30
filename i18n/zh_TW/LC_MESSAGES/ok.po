@@ -231,10 +231,10 @@ msgid "Available Drop Down Value 3"
 msgstr "可用下拉式選單值 3"
 
 msgid "True"
-msgstr "布林值 True"
+msgstr "是（True）"
 
 msgid "False"
-msgstr "布林值 False"
+msgstr "否（False）"
 
 msgid "Select one of the available drop-down values."
 msgstr "請選擇一個可用的下拉式選單值。"
@@ -249,10 +249,10 @@ msgid "Python Files (*.py);;All Files (*)"
 msgstr "Python 檔案 (*.py);;所有檔案 (*)"
 
 msgid "触发器会不断调用run方法"
-msgstr "觸發器會不斷呼叫 run 方法"
+msgstr "觸發器會不斷呼叫執行（run）方法"
 
 msgid "一般根据frame来判断是否需要运行"
-msgstr "一般根據 frame 判斷是否需要執行"
+msgstr "一般根據畫面幀（frame）判斷是否需要執行"
 
 msgid "Echo Key"
 msgstr "回聲按鍵"
@@ -322,7 +322,7 @@ msgid "Dodge Key"
 msgstr "閃避按鍵"
 
 msgid "Key to press when the dodge prompt appears (default: shift)."
-msgstr "出現閃避提示時要按下的按鍵（預設 shift）。"
+msgstr "出現閃避提示時要按下的按鍵（預設為 Shift 鍵，填 shift）。"
 
 msgid "Key Hold (s)"
 msgstr "按鍵時長（秒）"
@@ -431,7 +431,7 @@ msgstr "鎖定按鍵"
 
 msgid ""
 "Mouse button used once to lock a newly found target (left/middle/right)."
-msgstr "發現新目標時用於鎖定的滑鼠按鍵（left / middle / right）。"
+msgstr "發現新目標時用於鎖定的滑鼠按鍵（left 左鍵 / middle 中鍵 / right 右鍵）。"
 
 msgid "Move Up Key"
 msgstr "前進按鍵"
@@ -539,7 +539,7 @@ msgid "Lock Cooldown must be between 0 and 60 seconds."
 msgstr "鎖定冷卻必須在 0 到 60 秒之間。"
 
 msgid "Auto Lock must be true or false."
-msgstr "自動鎖定必須是 true 或 false。"
+msgstr "自動鎖定必須是 true（是）或 false（否）。"
 
 msgid "Lock Button must be left, middle or right."
 msgstr "鎖定按鍵必須是滑鼠左鍵、中鍵或右鍵。"
@@ -652,7 +652,7 @@ msgstr "閃避按鍵不得為空。"
 
 msgid ""
 "Dodge Key must be a single character or a supported key name (e.g. shift)."
-msgstr "閃避按鍵必須是單一字元或支援的按鍵名稱（例如 shift）。"
+msgstr "閃避按鍵必須是單一字元或支援的按鍵名稱（例如填 shift 表示 Shift 鍵）。"
 
 msgid "Dodge prompt icon detected: conf="
 msgstr "偵測到閃避提示圖示：信心值="
@@ -734,19 +734,19 @@ msgid "Mode must be Daily, Fast, or Peak."
 msgstr "模式必須是日常、速刷或峰值。"
 
 msgid "Claim Rewards must be true or false."
-msgstr "領取獎勵必須是 true 或 false。"
+msgstr "領取獎勵必須是 true（是）或 false（否）。"
 
 msgid "Use E_s Strategy must be true or false."
-msgstr "使用 E_s 策略必須是 true 或 false。"
+msgstr "使用 E_s 策略必須是 true（是）或 false（否）。"
 
 msgid "Allow Selling Knowers must be true or false."
-msgstr "允許出售知者必須是 true 或 false。"
+msgstr "允許出售知者必須是 true（是）或 false（否）。"
 
 msgid "Kurati Flush Strategy must be true or false."
-msgstr "庫拉蒂同花策略必須是 true 或 false。"
+msgstr "庫拉蒂同花策略必須是 true（是）或 false（否）。"
 
 msgid "Stop After One Character must be true or false."
-msgstr "單角色通關後停止必須是 true 或 false。"
+msgstr "單角色通關後停止必須是 true（是）或 false（否）。"
 
 msgid "Coffee Workshop run finished."
 msgstr "咖啡工坊營業已完成。"
@@ -1784,7 +1784,7 @@ msgstr ""
 "的目前關卡、難度與房間進度並繼續此局。此局以實際讀到的關卡與難度為準，優先於「旅館關卡」與「目標難度」設定；新開對局仍使用這些設定。"
 
 msgid "Resume Current Run must be true or false."
-msgstr "「中途繼續當前對局」必須是 true 或 false。"
+msgstr "「中途繼續當前對局」必須是 true（是）或 false（否）。"
 
 msgid ""
 "Requested difficulty tier: Follow Current keeps the tier selected on the "
@@ -1898,7 +1898,7 @@ msgstr "確認並跳過"
 
 msgid ""
 "Use estate, daily, training, redvine or coffee. Put redvine or coffee last."
-msgstr "可填入 estate、daily、training、redvine 或 coffee。紅藤祕弈或咖啡只能放在最後一項。"
+msgstr "可填入 estate（地產）、daily（日常）、training（歷練）、redvine（紅藤祕弈）或 coffee（咖啡）。紅藤祕弈或咖啡只能放在最後一項。"
 
 msgid "Invalid profile option."
 msgstr "方案選項無效。"
@@ -2020,7 +2020,7 @@ msgid "The profile file version or format is unsupported."
 msgstr "方案檔案版本或格式不受支援。"
 
 msgid "The profile file is missing Plan A / Plan B."
-msgstr "方案檔案缺少 Plan A / Plan B。"
+msgstr "方案檔案缺少方案 A（Plan A）/ 方案 B（Plan B）。"
 
 msgid "A plan order must be text."
 msgstr "方案順序必須是文字。"
@@ -2058,7 +2058,7 @@ msgstr ""
 "精力領取單倍，放棄（Decline (Free)）不消耗精力。任務不會購買精力。"
 
 msgid "Final Reward must be Double (x120), Single (x60), or Decline (Free)."
-msgstr "最終住宿激勵必須是 Double (x120)、Single (x60) 或 Decline (Free)。"
+msgstr "最終住宿激勵必須是「雙倍領取」（Double (x120)）、「單倍領取」（Single (x60)）或「放棄」（Decline (Free)）。"
 
 msgid ""
 "Automatically select and clear a training dungeon and claim its rewards. "
@@ -3434,7 +3434,7 @@ msgid "Reserve Idle Stamina must be an integer from 0 to 300."
 msgstr "保留空閒行程必須是 0 至 300 的整數。"
 
 msgid "Allow Travel Plan Refill must be true or false."
-msgstr "允許行程計畫表補體必須是 true 或 false。"
+msgstr "允許行程計畫表補體必須是 true（是）或 false（否）。"
 
 msgid "Navigation must be Enter and Stay, Enter and Exit, or Lobby Only."
 msgstr "自動前往/退出必須是前往並停留、前往並退出或僅大廳。"
@@ -3560,8 +3560,9 @@ msgid ""
 "and gifts; gifts_only checks gifts only. Paid items and paid currency are "
 "never included."
 msgstr ""
-"白名單預設：recommended 檢查反應釜晶體與鑰匙；all_mats 增加養成書與書籤；all_with_gifts "
-"增加全部白名單素材與禮物；gifts_only 僅檢查禮物。絕不包含付費商品或付費貨幣。"
+"白名單預設：recommended（晶體與鑰匙）檢查反應釜晶體與鑰匙；all_mats（全部素材）"
+"增加養成書與書籤；all_with_gifts（全部素材與禮物）增加全部白名單素材與禮物；"
+"gifts_only（僅禮物）僅檢查禮物。絕不包含付費商品或付費貨幣。"
 
 msgid ""
 "Minimum Silver Coins that must remain after a purchase: 0 (no reserve), "
@@ -3596,12 +3597,12 @@ msgid "250000"
 msgstr "25 萬古董幣"
 
 msgid "Allow Silver Purchases must be true or false."
-msgstr "「允許古董幣購買」必須是 true 或 false。"
+msgstr "「允許古董幣購買」必須是 true（是）或 false（否）。"
 
 msgid ""
 "Unknown Trade Port item preset. Choose recommended, all_mats, all_with_gifts"
 " or gifts_only."
-msgstr "未知的內幕交換商品預設，請選擇 recommended、all_mats、all_with_gifts 或 gifts_only。"
+msgstr "未知的內幕交換商品預設，請選擇 recommended（晶體與鑰匙）、all_mats（全部素材）、all_with_gifts（全部素材與禮物）或 gifts_only（僅禮物）。"
 
 msgid "Minimum Silver Reserve must be 0, 100000 or 250000."
 msgstr "「保留古董幣下限」必須是 0、100000 或 250000。"
@@ -3776,20 +3777,20 @@ msgid ""
 "Final Reward must be Double (x120), Single (x60), Prefer Double (x120/x60), "
 "or Decline (Free)."
 msgstr ""
-"最終住宿激勵必須是 Double (x120)、Single (x60)、Prefer Double (x120/x60) 或 Decline "
-"(Free)。"
+"最終住宿激勵必須是「雙倍領取」（Double (x120)）、「單倍領取」（Single (x60)）、"
+"「優先雙倍」（Prefer Double (x120/x60)）或「放棄」（Decline (Free)）。"
 
 msgid "Run Mode must be Full Run, First Room Weekly, or Four-Floor Speedrun."
-msgstr "執行模式必須是 Full Run、First Room Weekly 或 Four-Floor Speedrun。"
+msgstr "執行模式必須是「完整通關」（Full Run）、「首房週常」（First Room Weekly）或「四層速刷」（Four-Floor Speedrun）。"
 
 msgid "Stamina Budget must be 60, 120, or 240."
 msgstr "單局精力預算必須是 60、120 或 240。"
 
 msgid "Weekly Free Rewards must be true or false."
-msgstr "領取每週免費報酬必須是 true 或 false。"
+msgstr "領取每週免費報酬必須是 true（是）或 false（否）。"
 
 msgid "Auto Membership Perks must be true or false."
-msgstr "自動使用會員特權必須是 true 或 false。"
+msgstr "自動使用會員特權必須是 true（是）或 false（否）。"
 
 msgid ""
 "One-click daily routine with an independent switch for every step. Turn "
@@ -4066,7 +4067,7 @@ msgid ""
 msgstr "教學、提示與重用劇情操作之間的最短間隔秒數（0-10，預設 0.8）。"
 
 msgid "Story Handling must be Off, Advance Dialogue or Skip Story."
-msgstr "劇情處理必須是 Off、Advance Dialogue 或 Skip Story。"
+msgstr "劇情處理必須是「關閉」（Off）、「推進對話」（Advance Dialogue）或「跳過劇情」（Skip Story）。"
 
 msgid "Interaction Distance (m) must be between 1 and 50."
 msgstr "互動距離（米）必須在 1 到 50 之間。"
@@ -4489,7 +4490,7 @@ msgid ""
 "recording from the task or page stop control; F10 is the global pause hotkey"
 " and never saves a recording."
 msgstr ""
-"Playback：回放已儲存路線；Record：被動監聽你的 W/A/S/D 按鍵並儲存路線，絕不移動角色。請從任務或頁面停止錄製；F10 "
+"「回放」（Playback）：回放已儲存路線；「錄製」（Record）：被動監聽你的 W/A/S/D 按鍵並儲存路線，絕不移動角色。請從任務或頁面停止錄製；F10 "
 "為全域暫停快速鍵，絕不儲存錄製。"
 
 msgid ""
@@ -4583,7 +4584,7 @@ msgid ""
 msgstr "起點備註最多 120 個可列印字元，且不能包含控制字元。"
 
 msgid "Fight When Attacked must be true or false."
-msgstr "遭遇時自動戰鬥必須是 true 或 false。"
+msgstr "遭遇時自動戰鬥必須是 true（是）或 false（否）。"
 
 msgid "Combat Timeout (seconds) must be an integer from 10 to 900."
 msgstr "戰鬥逾時（秒）必須是 10 到 900 的整數。"
