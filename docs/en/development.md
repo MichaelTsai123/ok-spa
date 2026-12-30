@@ -348,13 +348,13 @@ Key points:
 
 ## Localization and documentation
 
-When changing task names, setting descriptions, or user-facing text, update both `i18n/zh_CN/LC_MESSAGES/ok.po` and `i18n/en_US/LC_MESSAGES/ok.po`, then regenerate the corresponding `ok.mo` files. Check for missing entries with:
+When changing task names, setting descriptions, or user-facing text, update `i18n/zh_CN/LC_MESSAGES/ok.po`, `i18n/en_US/LC_MESSAGES/ok.po`, and `i18n/zh_TW/LC_MESSAGES/ok.po`, then regenerate the corresponding `ok.mo` files. Traditional Chinese for inline `tr(zh, en)` copy lives in the central table in `src/ui_text_zh_tw.py`; `tests/TestZhTwI18n.py` scans static copy pairs and fails when one is missing. Check for missing entries with:
 
 ```powershell
 .\.venv\Scripts\python.exe .agents\skills\ok-script-i18n\scripts\task_i18n_helper.py check --i18n i18n
 ```
 
-Task classes, logs, and saved reports use English as their stable canonical text; do not rewrite config keys, option values, or internal states just for display. `src/task_ui_i18n.py` translates the Simplified Chinese interface at the presentation layer: startup installs a Qt translator limited to the task `app` context, tasks use `LocalizedTaskMixin` to translate validation results only at the UI boundary, and the module's rules handle dynamic notifications absent from the catalog. The English interface keeps the source text. New tasks must keep inheriting a base class with this mixin; when adding visible text, update both gettext catalogs and add cases to `tests/TestTaskUiI18n.py` for dynamic notifications that interpolate values or exception types.
+Task classes, logs, and saved reports use English as their stable canonical text; do not rewrite config keys, option values, or internal states just for display. `src/task_ui_i18n.py` translates the Simplified and Traditional Chinese (Taiwan) interfaces at the presentation layer: startup installs a Qt translator limited to the task `app` context, tasks use `LocalizedTaskMixin` to translate validation results only at the UI boundary, and the module's rules render dynamic notifications absent from the catalog in both Chinese variants from a single pattern. The English interface keeps the source text. New tasks must keep inheriting a base class with this mixin; when adding visible text, update all three gettext catalogs and add cases to `tests/TestTaskUiI18n.py` for dynamic notifications that interpolate values or exception types.
 
 Documentation changes must update `README.md`, `README_en.md`, `docs/*.md`, and `docs/en/*.md` together. Check `docs/mkdocs.yml` when navigation changes. Finish with a strict build to catch broken links, missing anchors, or pages updated in only one language:
 

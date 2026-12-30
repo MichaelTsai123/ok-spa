@@ -22,6 +22,10 @@ logger = Logger.get_logger(__name__)
 
 UPDATE_MIRROR_KEY = 'Custom GitHub mirror (optional)'
 UPDATE_MIRROR_KEY_ZH = '自定义GitHub镜像站(可选)'
+# Display label only: the saved value lives under STORAGE_KEY ('mirror')
+# in configs/update_mirror.json, so a Traditional Chinese label cannot
+# orphan an existing setting.
+UPDATE_MIRROR_KEY_TW = '自訂 GitHub 鏡像站（可選）'
 ENV_MIRROR = 'OK_SPA_UPDATE_MIRROR'
 # Stored in its own file (configs/update_mirror.json) rather than as a global
 # config option so the field lives only on the App update card.
@@ -189,18 +193,43 @@ MIRROR_TOOLTIP_EN = (
 )
 
 
+MIRROR_TOOLTIP_TW = (
+    '未儲存 Mirror 酱 CDK 時使用的 GitHub 鏡像站；儲存 CDK 後優先走 Mirror 酱。'
+    '留空直連 GitHub；可填鏡像前綴'
+    '（如 https://gh-proxy.com/ ，實際請求為 鏡像前綴 + 原 GitHub 位址），'
+    '或含 {url} 佔位符的完整範本（如 https://gh-proxy.com/{url}）。'
+    '只改寫 GitHub 下載位址，版本查詢仍走 api.github.com；'
+    '鏡像不支援分段下載時會自動回退到全量下載。修改後立即生效，'
+    '已在使用的下載會沿用開始時的設定。'
+)
+
+
 def _uses_simplified_chinese_ui():
     from src.ui_text import uses_simplified_chinese_ui
 
     return uses_simplified_chinese_ui()
 
 
+def _uses_traditional_chinese_ui():
+    from src.ui_text import uses_traditional_chinese_ui
+
+    return uses_traditional_chinese_ui()
+
+
 def mirror_tooltip():
-    return MIRROR_TOOLTIP if _uses_simplified_chinese_ui() else MIRROR_TOOLTIP_EN
+    if _uses_simplified_chinese_ui():
+        return MIRROR_TOOLTIP
+    if _uses_traditional_chinese_ui():
+        return MIRROR_TOOLTIP_TW
+    return MIRROR_TOOLTIP_EN
 
 
 def mirror_label():
-    return UPDATE_MIRROR_KEY_ZH if _uses_simplified_chinese_ui() else UPDATE_MIRROR_KEY
+    if _uses_simplified_chinese_ui():
+        return UPDATE_MIRROR_KEY_ZH
+    if _uses_traditional_chinese_ui():
+        return UPDATE_MIRROR_KEY_TW
+    return UPDATE_MIRROR_KEY
 
 
 def install_update_mirror_ui():

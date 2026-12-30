@@ -263,11 +263,11 @@ def is_credential_setting(key: str, title: str = "") -> bool:
     )
 
 
-def _tr(zh: str, en: str) -> str:
+def _tr(zh: str, en: str, zh_tw: str | None = None) -> str:
     """Pick dialog copy that matches the current ok-script UI language."""
     from src.ui_text import tr
 
-    return tr(zh, en)
+    return tr(zh, en, zh_tw)
 
 
 from src.ui_dialogs import confirm_dialog as _confirm_dialog  # noqa: E402  (keeps the old patch point)
@@ -332,7 +332,7 @@ def _task_icon_tile_class():
                 # native status tooltip because their state is not obvious.
                 self.setToolTip(label if self._is_trigger else "")
                 self.setAccessibleName(
-                    _tr(f"任务状态：{label}", f"Task status: {label}")
+                    _tr(f"任务状态：{label}", f"Task status: {label}", f"任務狀態：{label}")
                 )
             if task is None:
                 self._symbol = ""
@@ -739,7 +739,7 @@ def _task_detail_class():
                 _tr("恢复默认设置？", "Reset to defaults?"),
                 _tr(
                     f"“{title}”中的修改将全部丢失，并恢复为默认值。",
-                    f"Your changes to “{title}” will be lost and replaced by the defaults.",
+                    f"Your changes to “{title}” will be lost and replaced by the defaults.", f"「{title}」中的修改將全部丟失，並恢復為預設值。",
                 ),
                 _tr("恢复默认", "Reset"),
             )
@@ -801,7 +801,7 @@ def _config_section_class():
                 _tr("恢复默认设置？", "Reset to defaults?"),
                 _tr(
                     f"“{title}”中的修改将全部丢失，并恢复为默认值。",
-                    f"Your changes to “{title}” will be lost and replaced by the defaults.",
+                    f"Your changes to “{title}” will be lost and replaced by the defaults.", f"「{title}」中的修改將全部丟失，並恢復為預設值。",
                 ),
                 _tr("恢复默认", "Reset"),
             )

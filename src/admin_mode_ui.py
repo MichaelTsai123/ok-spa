@@ -22,7 +22,7 @@ from ok import Logger
 from ok.ui.qt.kit.buttons import Button
 from ok.ui.qt.kit.feedback import Pill, show_toast
 from ok.util.process import is_admin
-from src.ui_text import uses_simplified_chinese_ui
+from src.ui_text import uses_simplified_chinese_ui, uses_traditional_chinese_ui
 
 logger = Logger.get_logger(__name__)
 
@@ -60,12 +60,29 @@ _COPY = {
         "error_code": "Windows could not start ok-spa as administrator (error code {code}). Close this window, then right-click ok-spa and choose “Run as administrator”.",
         "error_generic": "Could not request administrator rights. Close this window, then right-click ok-spa and choose “Run as administrator”.",
     },
+    "zh_TW": {
+        'admin_status': '系統管理員模式',
+        'admin_tip': 'ok-spa 目前以系統管理員身分執行。',
+        'standard_status': '未以系統管理員身分執行',
+        'standard_tip': 'ok-spa 目前未以系統管理員身分執行。建議點選右側按鈕，以系統管理員身分重新啟動。',
+        'restart': '以系統管理員身分重新啟動',
+        'restart_tip': '以系統管理員身分重新啟動 ok-spa；Windows 將顯示使用者帳戶控制確認。',
+        'restarting': '正在請求…',
+        'restarting_tip': '正在等待 Windows 使用者帳戶控制授權…',
+        'error_title': '無法以系統管理員身分重新啟動',
+        'error_code': 'Windows 未能以系統管理員身分啟動 ok-spa（錯誤碼 {code}）。請關閉此視窗後，在 ok-spa 上按右鍵，選擇「以系統管理員身分執行」。',
+        'error_generic': '無法請求系統管理員權限。請關閉此視窗後，在 ok-spa 上按右鍵，選擇「以系統管理員身分執行」。',
+    },
 }
 
 
 def _copy() -> dict[str, str]:
     """Return UI copy for the configured interface language."""
-    return _COPY["zh" if uses_simplified_chinese_ui() else "en"]
+    if uses_simplified_chinese_ui():
+        return _COPY["zh"]
+    if uses_traditional_chinese_ui():
+        return _COPY["zh_TW"]
+    return _COPY["en"]
 
 
 def elevated_launch_command(

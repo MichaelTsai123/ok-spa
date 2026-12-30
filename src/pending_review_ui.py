@@ -444,7 +444,7 @@ class PendingReviewDialog(QDialog):
                 "归档只解除这一条记录的阻断：不会补记、不会恢复预算，也不会删除原记录。",
                 f"Confirm you checked the balance and rewards for record {record_id} in the game?\n"
                 "Archiving clears only this record's block: nothing is re-credited, restored to "
-                "the budget, or deleted from the archive.",
+                "the budget, or deleted from the archive.", f"確認已在遊戲內核對記錄 {record_id} 對應的餘額與獎勵？\n歸檔只解除這一條記錄的阻斷：不會補記、不會恢復預算，也不會刪除原記錄。",
             ),
             _tr("已核对，归档此记录", "Verified — archive this record"),
         ):

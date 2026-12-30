@@ -28,11 +28,11 @@ class GachaImageError(RuntimeError):
     pass
 
 
-def _tr(zh: str, en: str) -> str:
+def _tr(zh: str, en: str, zh_tw: str | None = None) -> str:
     try:
         from src.ui_text import tr
 
-        return tr(zh, en)
+        return tr(zh, en, zh_tw)
     except Exception:
         return zh
 

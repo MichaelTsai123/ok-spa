@@ -65,10 +65,10 @@ _NETWORK_TOKENS = (
 )
 
 
-def _tr(zh, en):
+def _tr(zh, en, zh_tw=None):
     from src.ui_text import tr
 
-    return tr(zh, en)
+    return tr(zh, en, zh_tw)
 
 
 def _settings():
@@ -141,7 +141,7 @@ def source_unavailable_error(source) -> str:
     label = source_label(source)
     return _tr(
         f'当前版本未配置 {label} 更新源，无法使用 {label}。',
-        f'{label} is not a configured update source in this build.',
+        f'{label} is not a configured update source in this build.', f"目前版本未設定 {label} 更新來源，無法使用 {label}。",
     )
 
 
@@ -205,7 +205,7 @@ def _readable_reason(source, raw) -> str:
         if 'cannot reach mirrorchyan' in low:
             detail = text.split(':', 1)[1].strip() if ':' in text else ''
             if detail:
-                return _tr(f'无法连接 MirrorChyan（{detail}）', f'cannot reach MirrorChyan ({detail})')
+                return _tr(f'无法连接 MirrorChyan（{detail}）', f'cannot reach MirrorChyan ({detail})', f"無法連線 MirrorChyan（{detail}）")
             return _tr('无法连接 MirrorChyan', 'cannot reach MirrorChyan')
         if 'mirrorchyan answered http' in low:
             return text.replace('MirrorChyan answered', _tr('MirrorChyan 返回', 'MirrorChyan answered'), 1)
@@ -214,7 +214,7 @@ def _readable_reason(source, raw) -> str:
     if source == SOURCE_GITHUB:
         match = re.search(r'HTTP[^\d]{0,10}(\d{3})', text)
         if match:
-            return _tr(f'GitHub 返回 HTTP {match.group(1)}', f'GitHub returned HTTP {match.group(1)}')
+            return _tr(f'GitHub 返回 HTTP {match.group(1)}', f'GitHub returned HTTP {match.group(1)}', f"GitHub 返回 HTTP {match.group(1)}")
         if 'does not match its sha256' in low:
             return _tr('下载文件校验失败', 'the downloaded file failed checksum verification')
         if any(token in low for token in _NETWORK_TOKENS):
@@ -368,11 +368,11 @@ def _failure_text(flow, raw_error) -> str:
         label = source_label(preference)
         return _tr(
             f'已强制使用 {label}，但更新失败：{detail}。未回退到其他源；请重试或切回“自动”。',
-            f'{label} is selected, but the update failed: {detail}. No fallback was tried; retry or switch back to Auto.',
+            f'{label} is selected, but the update failed: {detail}. No fallback was tried; retry or switch back to Auto.', f"已強制使用 {label}，但更新失敗：{detail}。未回退到其他源；請重試或切回「自動」。",
         )
     return _tr(
         f'自动选择更新源失败：{detail}。请检查网络后重试。',
-        f'Automatic update source selection failed: {detail}. Check the connection and retry.',
+        f'Automatic update source selection failed: {detail}. Check the connection and retry.', f"自動選擇更新來源失敗：{detail}。請檢查網路後重試。",
     )
 
 
@@ -440,15 +440,15 @@ def status_text(info=None, snapshot=None) -> str:
             _readable_reason(failed[0].get('source'), failed[0].get('error'))
             if failed else _tr(
                 f'{from_label} 未提供可用的更新包',
-                f'{from_label} did not provide a usable update package',
+                f'{from_label} did not provide a usable update package', f"{from_label} 未提供可用的更新包",
             )
         )
         return _tr(
             f'当前生效：{label}（自动回退：{source_label(fallback_from)} 失败：{reason}）',
-            f'Effective source: {label} (Auto fallback: {source_label(fallback_from)} failed: {reason})',
+            f'Effective source: {label} (Auto fallback: {source_label(fallback_from)} failed: {reason})', f"目前生效：{label}（自動回退：{source_label(fallback_from)} 失敗：{reason}）",
         )
     if preference in (SOURCE_GITHUB, SOURCE_MIRRORCHYAN):
-        return _tr(f'当前生效：{label}（用户强制）', f'Effective source: {label} (selected by user)')
+        return _tr(f'当前生效：{label}（用户强制）', f'Effective source: {label} (selected by user)', f"目前生效：{label}（使用者選定）")
     if effective == SOURCE_MIRRORCHYAN:
         return _tr(
             '当前生效：MirrorChyan（自动：已保存 CD-KEY，优先使用 MirrorChyan）',
@@ -459,7 +459,7 @@ def status_text(info=None, snapshot=None) -> str:
             '当前生效：GitHub（自动：未保存 CD-KEY，使用 GitHub）',
             'Effective source: GitHub (Auto: no CD-KEY saved, using GitHub)',
         )
-    return _tr(f'当前生效：{label}（自动）', f'Effective source: {label} (Auto)')
+    return _tr(f'当前生效：{label}（自动）', f'Effective source: {label} (Auto)', f"目前生效：{label}（自動）")
 
 
 def order_update_sources(app_dir, sources):

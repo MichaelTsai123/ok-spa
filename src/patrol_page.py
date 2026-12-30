@@ -427,7 +427,7 @@ class PatrolRoutesPage(CustomTab):
         if configured_missing and not self.status_label.text():
             self._set_status(_tr(
                 f"配置中选择的路线文件不存在：{'、'.join(configured_missing)}",
-                f"Selected route files are missing: {', '.join(configured_missing)}",
+                f"Selected route files are missing: {', '.join(configured_missing)}", f"設定中選擇的路線檔案不存在：{'、'.join(configured_missing)}",
             ))
 
     def _ordered_names(self):
@@ -482,7 +482,7 @@ class PatrolRoutesPage(CustomTab):
             self._write_config(task, {"Routes": names})
         except (TypeError, ValueError) as exc:
             self._set_status(_tr(
-                f"无法保存路线选择：{exc}", f"Could not save route selection: {exc}",
+                f"无法保存路线选择：{exc}", f"Could not save route selection: {exc}", f"無法儲存路線選擇：{exc}",
             ))
 
     def _on_route_item_changed(self, item):
@@ -527,7 +527,7 @@ class PatrolRoutesPage(CustomTab):
             self._set_status(_tr(
                 f"已存在同名路线「{name}」，不会覆盖；请换名或先删除。",
                 f'A route named "{name}" already exists and will not be overwritten; '
-                "choose another name or delete it first.",
+                "choose another name or delete it first.", f"已存在同名路線「{name}」，不會覆蓋；請換名或先刪除。",
             ))
             return False
         try:
@@ -537,12 +537,12 @@ class PatrolRoutesPage(CustomTab):
                 "Start Note": note,
             })
         except (TypeError, ValueError) as exc:
-            self._set_status(_tr(f"无法保存录制设置：{exc}", f"Could not save recording settings: {exc}"))
+            self._set_status(_tr(f"无法保存录制设置：{exc}", f"Could not save recording settings: {exc}", f"無法儲存錄製設定：{exc}"))
             return False
         try:
             start_task(task, self)
         except Exception as exc:
-            self._set_status(_tr(f"无法启动任务：{exc}", f"Could not start the task: {exc}"))
+            self._set_status(_tr(f"无法启动任务：{exc}", f"Could not start the task: {exc}", f"無法啟動任務：{exc}"))
             return False
         self._set_status(_tr(
             "录制已开始：用 W/A/S/D 行走，从本页「停止任务」或任务停止按钮结束并保存；"
@@ -582,7 +582,7 @@ class PatrolRoutesPage(CustomTab):
             self._set_status(_tr(
                 f"起始分段 {start_segment} 超过首条路线「{names[0]}」的 {first['segment_count']} 段。",
                 f"Start Segment {start_segment} exceeds the {first['segment_count']} segment(s) "
-                f'of the first route "{names[0]}".',
+                f'of the first route "{names[0]}".', f"起始分段 {start_segment} 超過首條路線「{names[0]}」的 {first['segment_count']} 段。",
             ))
             return False
         try:
@@ -593,17 +593,17 @@ class PatrolRoutesPage(CustomTab):
                 "Start Segment": start_segment,
             })
         except (TypeError, ValueError) as exc:
-            self._set_status(_tr(f"无法保存回放设置：{exc}", f"Could not save playback settings: {exc}"))
+            self._set_status(_tr(f"无法保存回放设置：{exc}", f"Could not save playback settings: {exc}", f"無法儲存回放設定：{exc}"))
             return False
         try:
             start_task(task, self)
         except Exception as exc:
-            self._set_status(_tr(f"无法启动任务：{exc}", f"Could not start the task: {exc}"))
+            self._set_status(_tr(f"无法启动任务：{exc}", f"Could not start the task: {exc}", f"無法啟動任務：{exc}"))
             return False
         self._set_status(_tr(
             f"已开始回放 {len(names)} 条路线，共 {rounds} 轮；请保持游戏在前台且从路线起点开始。",
             f"Started patrolling {len(names)} route(s) for {rounds} round(s); keep the game "
-            "in the foreground and start at the route's starting point.",
+            "in the foreground and start at the route's starting point.", f"已開始回放 {len(names)} 條路線，共 {rounds} 輪；請保持遊戲在前景且從路線起點開始。",
         ))
         self.refresh_routes()
         return True
@@ -617,7 +617,7 @@ class PatrolRoutesPage(CustomTab):
         try:
             stop_task(task)
         except Exception as exc:
-            self._set_status(_tr(f"停止任务失败：{exc}", f"Could not stop the task: {exc}"))
+            self._set_status(_tr(f"停止任务失败：{exc}", f"Could not stop the task: {exc}", f"停止任務失敗：{exc}"))
             return False
         self._set_status(_tr("已发送停止请求。", "Stop requested."))
         self.refresh_routes()
@@ -637,7 +637,7 @@ class PatrolRoutesPage(CustomTab):
             _tr("删除路线", "Delete routes"),
             _tr(
                 f"确定删除选中的 {len(names)} 条本地路线吗？此操作不可撤销。",
-                f"Delete the {len(names)} selected local route(s)? This cannot be undone.",
+                f"Delete the {len(names)} selected local route(s)? This cannot be undone.", f"確定刪除選中的 {len(names)} 條本地路線嗎？此操作不可撤銷。",
             ),
             _tr("删除", "Delete"),
         ):
@@ -664,11 +664,11 @@ class PatrolRoutesPage(CustomTab):
         if errors:
             self._set_status(_tr(
                 f"已删除 {len(deleted)} 条路线，但有错误：{'；'.join(errors)}",
-                f"Deleted {len(deleted)} route(s), but some errors occurred: {'; '.join(errors)}",
+                f"Deleted {len(deleted)} route(s), but some errors occurred: {'; '.join(errors)}", f"已刪除 {len(deleted)} 條路線，但有錯誤：{'；'.join(errors)}",
             ))
         else:
             self._set_status(_tr(
-                f"已删除 {len(deleted)} 条路线。", f"Deleted {len(deleted)} route(s).",
+                f"已删除 {len(deleted)} 条路线。", f"Deleted {len(deleted)} route(s).", f"已刪除 {len(deleted)} 條路線。",
             ))
         return not errors
 
@@ -678,11 +678,11 @@ class PatrolRoutesPage(CustomTab):
             text = export_route_text(load_route(self._folder(), name))
             path.write_text(text, encoding="utf-8")
         except (RouteError, OSError) as exc:
-            self._set_status(_tr(f"导出失败：{exc}", f"Export failed: {exc}"))
+            self._set_status(_tr(f"导出失败：{exc}", f"Export failed: {exc}", f"匯出失敗：{exc}"))
             return False
         self._set_status(_tr(
             f"已导出路线「{name}」到 {path}（仅含方向、时长、分段和起点备注）。",
-            f'Exported "{name}" to {path} (directions, durations, segments and start note only).',
+            f'Exported "{name}" to {path} (directions, durations, segments and start note only).', f"已匯出路線「{name}」到 {path}（僅含方向、時長、分段和起點備註）。",
         ))
         return True
 
@@ -710,7 +710,7 @@ class PatrolRoutesPage(CustomTab):
             payload = path.read_bytes()
             document = import_route(self._folder(), payload)
         except (RouteError, OSError) as exc:
-            self._set_status(_tr(f"导入失败：{exc}", f"Import failed: {exc}"))
+            self._set_status(_tr(f"导入失败：{exc}", f"Import failed: {exc}", f"匯入失敗：{exc}"))
             return None
         task = self._resolve_task()
         self._refresh_task_route_options(task)
@@ -718,7 +718,7 @@ class PatrolRoutesPage(CustomTab):
         self.refresh_routes()
         self._select_route(document["name"])
         self._set_status(_tr(
-            f"已导入路线「{document['name']}」。", f'Imported route "{document["name"]}".',
+            f"已导入路线「{document['name']}」。", f'Imported route "{document["name"]}".', f"已匯入路線「{document['name']}」。",
         ))
         return document["name"]
 

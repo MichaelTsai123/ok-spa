@@ -348,13 +348,13 @@ ok-script 3.0.31 没有公开的子会话扩展点，`src/child_session_python.p
 
 ## 多语言与文档
 
-修改任务名称、设置说明或用户可见文案时，同步更新 `i18n/zh_CN/LC_MESSAGES/ok.po` 和 `i18n/en_US/LC_MESSAGES/ok.po`，再重新生成对应的 `ok.mo`。可以使用以下命令检查遗漏：
+修改任务名称、设置说明或用户可见文案时，同步更新 `i18n/zh_CN/LC_MESSAGES/ok.po`、`i18n/en_US/LC_MESSAGES/ok.po` 和 `i18n/zh_TW/LC_MESSAGES/ok.po`，再重新生成对应的 `ok.mo`；内嵌 `tr(简中, 英文)` 文案的繁体中文在 `src/ui_text_zh_tw.py` 中央对照表中维护，`tests/TestZhTwI18n.py` 会扫描静态文案对并在缺漏时失败。可以使用以下命令检查遗漏：
 
 ```powershell
 .\.venv\Scripts\python.exe .agents\skills\ok-script-i18n\scripts\task_i18n_helper.py check --i18n i18n
 ```
 
-任务类、日志和保存的报告以英文作为稳定的规范文本；配置键、选项值和内部状态也不要为了界面显示而改写。简体中文界面由 `src/task_ui_i18n.py` 在显示层翻译：启动入口安装只处理任务 `app` 上下文的 Qt 翻译器，任务通过 `LocalizedTaskMixin` 仅在界面边界翻译校验结果，目录未收录的动态通知由该模块的规则处理。英文界面保持原文。新增任务须继续继承带该混入的基类；新增可见文案时同时更新两份 gettext 目录，并为需要拼接数值或异常类型的动态通知补充 `tests/TestTaskUiI18n.py` 中的用例。
+任务类、日志和保存的报告以英文作为稳定的规范文本；配置键、选项值和内部状态也不要为了界面显示而改写。简体中文与繁体中文（台湾）界面由 `src/task_ui_i18n.py` 在显示层翻译：启动入口安装只处理任务 `app` 上下文的 Qt 翻译器，任务通过 `LocalizedTaskMixin` 仅在界面边界翻译校验结果，目录未收录的动态通知由该模块的规则以同一 pattern 双渲染两种中文。英文界面保持原文。新增任务须继续继承带该混入的基类；新增可见文案时同时更新三份 gettext 目录，并为需要拼接数值或异常类型的动态通知补充 `tests/TestTaskUiI18n.py` 中的用例。
 
 文档变更需要同步更新 `README.md`、`README_en.md`、`docs/*.md` 和 `docs/en/*.md`；调整导航时检查 `docs/mkdocs.yml`。写完后运行严格构建，确保没有失效链接、缺失锚点或只更新一种语言：
 

@@ -1732,7 +1732,7 @@ class DailyTasksPage(CustomTab):
             return _tr("队列为空", "Queue is empty")
         return _tr(
             f"已启用 {enabled_count} / {total}",
-            f"{enabled_count} of {total} on",
+            f"{enabled_count} of {total} on", f"已啟用 {enabled_count} / {total}",
         )
 
     def _sync_add_choices(self, editing: bool, lock_reason: str) -> None:
@@ -2074,7 +2074,7 @@ class DailyTasksPage(CustomTab):
                 if not _confirm_dialog(
                     self,
                     _tr("覆盖命名方案", "Overwrite named profile"),
-                    _tr(f"方案「{name}」已存在，是否覆盖？", f"Profile “{name}” exists. Overwrite it?"),
+                    _tr(f"方案「{name}」已存在，是否覆盖？", f"Profile “{name}” exists. Overwrite it?", f"方案「{name}」已存在，是否覆蓋？"),
                     _tr("覆盖", "Overwrite"),
                 ):
                     return

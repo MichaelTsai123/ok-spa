@@ -333,10 +333,10 @@ class DailyTrainingOptions(QWidget):
             self.pending_label.setText(_tr(
                 f"{count} 条待核记录，历练领取已暂停；请进入游戏核对后逐条归档。",
                 f"{count} pending record(s); training claims are paused. "
-                "Check in game and archive each one.",
+                "Check in game and archive each one.", f"{count} 條待核紀錄，歷練領取已暫停；請進入遊戲核對後逐條歸檔。",
             ))
             self.pending_button.setText(_tr(
-                f"查看并归档（{count}）…", f"Review and archive ({count})…"))
+                f"查看并归档（{count}）…", f"Review and archive ({count})…", f"查看並歸檔（{count}）…"))
             pending_help = _tr(
                 "查看待核扣费记录，并在核对游戏内精力与奖励后逐条归档。"
                 "归档只解除阻断，不会补记或恢复预算。",

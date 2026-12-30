@@ -94,9 +94,9 @@ def _team_line(axis: model.Axis) -> str:
     slots = []
     for index, member in enumerate(axis.team, 1):
         if not member or member == model.EMPTY:
-            slots.append(_tr(f"{index}号位空位", f"slot {index}: empty"))
+            slots.append(_tr(f"{index}号位空位", f"slot {index}: empty", f"{index}號位空位"))
         else:
-            slots.append(_tr(f"{index}号位 {member}", f"slot {index}: {member}"))
+            slots.append(_tr(f"{index}号位 {member}", f"slot {index}: {member}", f"{index}號位 {member}"))
     return "  ".join(slots) if slots else _tr("（未填）", "(none)")
 
 
@@ -107,7 +107,7 @@ def preview(payload) -> str:
     """
     axis = read(payload)
     lines = [
-        _tr(f"战斗轴「{axis.name}」", f"Axis '{axis.name}'"),
+        _tr(f"战斗轴「{axis.name}」", f"Axis '{axis.name}'", f"戰鬥軸「{axis.name}」"),
         _tr("队伍：", "Team: ") + _team_line(axis),
     ]
     for title_zh, title_en, steps in (
@@ -115,7 +115,7 @@ def preview(payload) -> str:
         ("循环（之后反复执行）", "Loop (repeats)", axis.loop),
     ):
         lines.append("")
-        lines.append(_tr(f"【{title_zh}】共 {len(steps)} 步", f"[{title_en}] {len(steps)} steps"))
+        lines.append(_tr(f"【{title_zh}】共 {len(steps)} 步", f"[{title_en}] {len(steps)} steps", f"【{_tr(title_zh, title_en)}】共 {len(steps)} 步"))
         for index, step in enumerate(steps, 1):
             text = f"{index}. {model.how(step, axis.team)}"
             marks = []

@@ -83,7 +83,7 @@ class TestTaskUiI18n(unittest.TestCase):
         self.assertEqual(localize_task_text("A · mystery"), "方案 A · mystery")
 
     def test_translation_memories_match_their_catalogs(self):
-        for locale in ("zh_CN", "en_US"):
+        for locale in ("zh_CN", "en_US", "zh_TW"):
             with self.subTest(locale=locale):
                 po = ROOT / "i18n" / locale / "LC_MESSAGES" / "ok.po"
                 mo = po.with_suffix(".mo")

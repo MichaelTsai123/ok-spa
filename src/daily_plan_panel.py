@@ -44,13 +44,15 @@ def _gift_summary(config) -> str:
         return _tr("赠礼：已关闭", "Gifts: off")
     if value.only:
         scope_zh = f"仅送名单内 {len(value.only)} 位"
+        scope_tw = f"僅送名單內 {len(value.only)} 位"
         scope_en = f"only {len(value.only)} listed partners"
     else:
         scope_zh = f"每日最多 {value.people_per_day} 位"
+        scope_tw = f"每日最多 {value.people_per_day} 位"
         scope_en = f"up to {value.people_per_day} partners per day"
     return _tr(
         f"赠礼：已开启 · {scope_zh} · 每人最多 {value.items_per_person} 份",
-        f"Gifts: on · {scope_en} · up to {value.items_per_person} each",
+        f"Gifts: on · {scope_en} · up to {value.items_per_person} each", f"贈禮：已開啟 · {scope_tw} · 每人最多 {value.items_per_person} 份",
     )
 
 
@@ -130,7 +132,7 @@ class _DragHandle(QWidget):
         # its empty tooltip leaves it silent while reordering.
         self.setAccessibleName(_tr(
             f"拖动排序：{_step_text(step.id)[0]}",
-            f"Reorder handle: {_step_text(step.id)[2]}",
+            f"Reorder handle: {_step_text(step.id)[2]}", f"拖曳排序：{_tr(_step_text(step.id)[0], _step_text(step.id)[2])}",
         ))
 
     def paintEvent(self, event) -> None:
@@ -297,7 +299,7 @@ class DailyPlanRow(QFrame):
         else:
             self.switch.setAccessibleName(_tr(
                 f"{self.title}：{state_zh}。切换此步骤。",
-                f"{self.title}: {state_en}. Toggle this step.",
+                f"{self.title}: {state_en}. Toggle this step.", f"{self.title}：{'已啟用' if checked else '已停用'}。切換此步驟。",
             ))
 
     def set_order(self, index: int, total: int) -> None:
@@ -305,7 +307,7 @@ class DailyPlanRow(QFrame):
         self.handle.setEnabled(editable)
         self.handle.setAccessibleName(_tr(
             f"拖动排序：{self.title}（第 {index + 1} / {total} 步）",
-            f"Reorder handle: {self.title} (step {index + 1} of {total})",
+            f"Reorder handle: {self.title} (step {index + 1} of {total})", f"拖曳排序：{self.title}（第 {index + 1} / {total} 步）",
         ))
         self.handle.update()
 
@@ -523,7 +525,7 @@ class DailyPlanPanel(QWidget):
     def _update_summary(self) -> None:
         enabled = self._enabled_count()
         total = len(DAILY_STEPS)
-        text = (_tr(f"已启用 {enabled} / {total}", f"{enabled} of {total} on")
+        text = (_tr(f"已启用 {enabled} / {total}", f"{enabled} of {total} on", f"已啟用 {enabled} / {total}")
                 if enabled else _tr("全部已停用", "All steps off"))
         self.count_label.setText(text)
 

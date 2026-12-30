@@ -1110,7 +1110,7 @@ class CompactTaskSettings(QWidget):
             return
         if QMessageBox.question(
             self, _tr("删除命名方案", "Delete named profile"),
-            _tr(f"删除方案「{name}」？", f"Delete profile “{name}”?"),
+            _tr(f"删除方案「{name}」？", f"Delete profile “{name}”?", f"刪除方案「{name}」？"),
         ) != QMessageBox.StandardButton.Yes:
             return
         try:

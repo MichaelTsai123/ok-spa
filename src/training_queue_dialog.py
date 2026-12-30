@@ -222,7 +222,7 @@ class QueueEntryRow(QWidget):
     def set_position(self, index: int, total: int) -> None:
         self.position_label.setText(str(index + 1))
         self.drag_handle.setAccessibleName(_tr(
-            f"拖动排序：第 {index + 1} 条", f"Reorder handle: entry {index + 1}",
+            f"拖动排序：第 {index + 1} 条", f"Reorder handle: entry {index + 1}", f"拖曳排序：第 {index + 1} 條",
         ))
 
     def item(self) -> training_queue.QueueItem:

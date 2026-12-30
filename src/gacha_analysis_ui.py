@@ -652,9 +652,9 @@ class RatingStats(QFrame):
             thresholds = summary.thresholds or ()
             if summary.uses_featured and len(thresholds) >= 2:
                 caption = _tr(f"五星平均 ≤ {thresholds[0]:g} 抽 · UP 平均 ≤ {thresholds[1]:g} 抽",
-                              f"Avg five-star ≤ {thresholds[0]:g} · Avg UP ≤ {thresholds[1]:g}")
+                              f"Avg five-star ≤ {thresholds[0]:g} · Avg UP ≤ {thresholds[1]:g}", f"五星平均 ≤ {thresholds[0]:g} 抽 · UP 平均 ≤ {thresholds[1]:g} 抽")
             elif thresholds:
-                caption = _tr(f"五星平均 ≤ {thresholds[0]:g} 抽", f"Avg five-star ≤ {thresholds[0]:g}")
+                caption = _tr(f"五星平均 ≤ {thresholds[0]:g} 抽", f"Avg five-star ≤ {thresholds[0]:g}", f"五星平均 ≤ {thresholds[0]:g} 抽")
             else:
                 caption = ""
         else:
@@ -698,7 +698,7 @@ class RatingMetrics(QFrame):
             self.primary_label.setText(_tr("平均UP", "Average UP"))
             self.primary_value.setText(gi.format_average(card.stats.average_featured))
             count = card.stats.featured_count
-            self.primary_value.setToolTip(_tr(f"{count} 次 UP", f"{count} UP pulls") if count else "")
+            self.primary_value.setToolTip(_tr(f"{count} 次 UP", f"{count} UP pulls", f"{count} 次 UP") if count else "")
         else:
             self.primary_label.setText(_tr("五星 / 四星", "5★ / 4★"))
             self.primary_value.setText(f"{card.view.five_count} / {card.view.four_count}")

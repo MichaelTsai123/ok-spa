@@ -507,7 +507,7 @@ class AccountsPage(CustomTab):
             self._set_status(str(error))
             return
         except Exception as error:  # noqa: BLE001 - a failed write must stay visible
-            self._set_status(_tr(f"保存失败：{error}", f"Could not save: {error}"))
+            self._set_status(_tr(f"保存失败：{error}", f"Could not save: {error}", f"儲存失敗：{error}"))
             return
         self._server = server
         self._schedule = schedule

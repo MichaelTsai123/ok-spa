@@ -21,7 +21,7 @@ from ok.ui.qt.kit.labels import Label
 from ok.ui.qt.kit.theme import theme
 
 from src.ui_patch_guard import UPDATE_CHANGELOG_UI_REQUIREMENTS, guard_ui_patch
-from src.ui_text import tr, uses_simplified_chinese_ui
+from src.ui_text import tr, uses_simplified_chinese_ui, uses_traditional_chinese_ui
 
 
 logger = Logger.get_logger(__name__)
@@ -225,6 +225,8 @@ class _CountChip(Label):
     def set_count(self, count: int) -> None:
         if uses_simplified_chinese_ui():
             text = f"{count} 项更新"
+        elif uses_traditional_chinese_ui():
+            text = f"{count} 項更新"
         else:
             text = f"{count} update" if count == 1 else f"{count} updates"
         self.setText(text)

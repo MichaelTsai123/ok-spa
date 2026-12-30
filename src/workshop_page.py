@@ -26,7 +26,11 @@ from PySide6.QtWidgets import (
 from ok.ui.qt.kit import Button, Card, Label
 from ok.ui.qt.widget.CustomTab import CustomTab
 
-from src.ui_text import uses_simplified_chinese_ui
+from src.ui_text import (
+    traditional_chinese_text,
+    uses_simplified_chinese_ui,
+    uses_traditional_chinese_ui,
+)
 from src.axis import model as axis_model
 from src.workshop_client import (
     Client, NotFoundError, PLUGIN_KIND, Work, WorkshopError, parse_share_code,
@@ -60,7 +64,14 @@ def _catalog_text(locale: str, msgid: str) -> str:
         return msgid
 
 
-def _tr(zh: str, en: str) -> str:
+def _tr(zh: str, en: str, zh_tw: str | None = None) -> str:
+    if uses_traditional_chinese_ui():
+        if zh_tw is not None:
+            return zh_tw
+        translated = _catalog_text("zh_TW", zh)
+        if translated and translated != zh:
+            return translated
+        return traditional_chinese_text(zh, en)
     locale = "zh_CN" if uses_simplified_chinese_ui() else "en_US"
     translated = _catalog_text(locale, zh)
     if locale == "zh_CN":

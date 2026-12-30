@@ -144,7 +144,7 @@ Choosing **Restart as administrator** opens the Windows User Account Control (UA
 
 ## Interface and task icons
 
-When the interface language is Simplified Chinese, the Settings page and the headings, groups, buttons, field help, and dropdown choices on Basic Options, Game Launch, App Launcher, and Notification are also shown in Chinese. Configuration keys, stored values, and logs remain in English, so existing configurations need no migration.
+When the interface language is Simplified Chinese or Traditional Chinese (Taiwan), the Settings page and the headings, groups, buttons, field help, and dropdown choices on Basic Options, Game Launch, App Launcher, and Notification are also shown in that Chinese variant. Configuration keys, stored values, and logs remain in English, so existing configurations need no migration. Traditional Chinese changes only the app interface text, not the game interface language that screen recognition targets.
 
 A search field at the top of the Settings page filters sections as you type. All entered keywords must match, and the search checks headings, field help, buttons, and dropdown choices. A message appears when nothing matches; clearing the field restores every section and returns to the top.
 
