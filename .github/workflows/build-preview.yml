@@ -98,7 +98,7 @@ jobs:
           python run_tests.py 2>&1 | Tee-Object -FilePath unit-tests.log
           $code = $LASTEXITCODE
           if ($code -eq 0) { exit 0 }
-          $bad = Select-String -Path unit-tests.log -Pattern '^(FAIL|ERROR): ' |
+          $bad = Select-String -CaseSensitive -Path unit-tests.log -Pattern '^(FAIL|ERROR): ' |
             Where-Object { $_.Line -notmatch 'TestChildSessionPreview' }
           if ($bad) {
             $bad | ForEach-Object { Write-Host $_.Line }
